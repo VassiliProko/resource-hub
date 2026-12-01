@@ -17,13 +17,3 @@ Personal curated resource list. Notion database → Astro static site (Vercel).
 
 ## Dev
 `npm run dev` — uses built-in sample data if no Notion env is set.
-
-## Save to Hub (Chrome extension)
-
-One-click saving from any page: adds the Notion row, then commits the screenshot and icon to `main`, which triggers a deploy.
-
-1. `npm run ext:config` pre-fills the Notion values from `.env` (writes the gitignored `extension/config.local.json`).
-2. Create a fine-grained GitHub token for this repo only, with **Contents: Read and write** (GitHub → Settings → Developer settings → Fine-grained tokens).
-3. Chrome → `chrome://extensions` → turn on Developer mode → Load unpacked → pick the `extension/` folder.
-4. Click the extension (or press Cmd+Shift+S), paste the GitHub token in the setup screen, and save.
-5. On any page: click the extension, pick a category, Save (Cmd+Enter). The screenshot is the visible part of the tab, so scroll first if you want a different area.
