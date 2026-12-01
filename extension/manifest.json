@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Save to Hub",
+  "version": "0.1.0",
+  "description": "Save the current page to your Resource Hub with a screenshot and icon.",
+  "action": { "default_title": "Save to Hub", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "storage", "favicon"],
+  "host_permissions": ["https://api.notion.com/*", "https://api.github.com/*"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "Command+Shift+S" },
+      "description": "Save this page to the hub"
+    }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}
