@@ -8,3 +8,17 @@
 body { @apply bg-white text-neutral-900 antialiased; }
 
 html { scroll-behavior: smooth; }
+
+/* View switch: list (default) or dashboard, set on <html data-view> before paint. */
+.view-btn[aria-pressed="true"] { @apply bg-white text-neutral-900 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.06)]; }
+html[data-view="list"] .view-dash,
+html[data-view="dashboard"] .view-list { display: none; }
+html[data-view="dashboard"] #sidenav { display: none !important; }
+html[data-view="dashboard"] .page { max-width: 64rem; }
+.page { transition: max-width 0.2s ease; }
+
+/* Dashboard cards show their top items; "Show all" opens the rest in place. */
+section:not([data-open]) [data-extra] { display: none; }
+
+/* Wider screens: use the room for a fourth column. */
+@media (min-width: 1280px) { html[data-view="dashboard"] .page { max-width: 84rem; } }

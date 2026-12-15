@@ -1,0 +1,14 @@
+---
+// Kubai duotone icon (mono variant: tints with currentColor, back layer at 40%).
+// The SVGs ship with mask ids (d-o1...) that would collide when inlined many times, so each instance gets its own prefix.
+import { readFileSync } from 'node:fs';
+const { name, class: cls = 'size-5' } = Astro.props as { name: string; class?: string };
+const g = globalThis as any;
+const n = (g.__kubaiIconN = (g.__kubaiIconN ?? 0) + 1);
+const raw = readFileSync(`node_modules/kubai-icons-static/svg-duotone-mono/${name}.svg`, 'utf8');
+const svg = raw
+  .replace(/id="d-o(\d+)"/g, `id="k${n}-o$1"`)
+  .replace(/url\(#d-o(\d+)\)/g, `url(#k${n}-o$1)`)
+  .replace(/ width="24" height="24"/, ' width="100%" height="100%"');
+---
+<span class:list={['inline-flex shrink-0 [&>svg]:size-full', cls]} aria-hidden="true" set:html={svg} />

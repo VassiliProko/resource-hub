@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+---
+<div role="group" aria-label="View" class="flex gap-0.5 rounded-lg bg-neutral-100 p-0.5">
+  <button type="button" data-set-view="list" aria-label="List view" title="List" class="view-btn flex size-8 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700">
+    <Icon name="layout-list" class="size-[18px]" />
+  </button>
+  <button type="button" data-set-view="dashboard" aria-label="Dashboard view" title="Dashboard" class="view-btn flex size-8 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-700">
+    <Icon name="layout-dashboard" class="size-[18px]" />
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    function sync() {
+      document.querySelectorAll('[data-set-view]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.setView === root.dataset.view));
+      });
+    }
+    window.setView = function (v) {
+      root.dataset.view = v;
+      try { localStorage.setItem('view', v); } catch (e) {}
+      sync();
+    };
+    document.querySelectorAll('[data-set-view]').forEach(function (b) {
+      b.addEventListener('click', function () { window.setView(b.dataset.setView); window.scrollTo(0, 0); });
+    });
+    sync();
+  })();
+</script>

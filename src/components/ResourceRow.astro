@@ -2,13 +2,34 @@
 import arrow from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
 import type { Resource } from '../lib/notion';
 import { existsSync } from 'node:fs';
+import sharp from 'sharp';
 
-const { r } = Astro.props as { r: Resource };
+// A transparent, near-white icon vanishes on a light background: detect it so it can sit on black.
+const lightCache = new Map<string, boolean>();
+async function isLightOnTransparent(file: string) {
+  const hit = lightCache.get(file);
+  if (hit !== undefined) return hit;
+  let light = false;
+  try {
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let opaque = 0, lum = 0;
+    const total = info.width * info.height;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 40) { opaque++; lum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]; }
+    }
+    light = opaque > 0 && opaque / total < 0.95 && lum / opaque > 215;
+  } catch {}
+  lightCache.set(file, light);
+  return light;
+}
+
+const { r, compact = false } = Astro.props as { r: Resource; compact?: boolean };
 const host = new URL(r.url).hostname.replace(/^www\./, '');
 const localIcon = `/icons/${r.id}.png`;
 const icon = existsSync(`public${localIcon}`)
   ? localIcon
   : `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
+const darkBg = existsSync(`public${localIcon}`) && (await isLightOnTransparent(`public${localIcon}`));
 const shotPath = `/shots/${r.id}.webp`;
 const shot = existsSync(`public${shotPath}`) ? shotPath : '';
 ---
@@ -17,12 +38,12 @@ const shot = existsSync(`public${shotPath}`) ? shotPath : '';
   target="_blank"
   rel="noopener"
   data-shot={shot}
-  class="resource group -mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-neutral-100"
+  class:list={['resource group flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-neutral-100', compact ? 'dash-row' : '-mx-2']}
 >
-  <img src={icon} alt="" width="28" height="28" loading="lazy" class="size-7 shrink-0 rounded-md object-cover" />
+  <img src={icon} alt="" width="28" height="28" loading="lazy" class:list={['size-7 shrink-0 rounded-md object-cover', darkBg && 'bg-neutral-900 object-contain p-1']} />
   <span class="flex min-w-0 flex-1 items-baseline gap-3">
     <span class="shrink-0 font-medium text-neutral-900">{r.name}</span>
-    {r.description && <span class="min-w-0 truncate text-neutral-500">{r.description}</span>}
+    {!compact && r.description && <span class="min-w-0 truncate text-neutral-500">{r.description}</span>}
   </span>
-  <span class="size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-700 [&>svg]:size-full" set:html={arrow} />
+  {!compact && <span class="size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-700 [&>svg]:size-full" set:html={arrow} />}
 </a>

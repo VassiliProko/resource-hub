@@ -1,0 +1,74 @@
+---
+import ResourceRow from './ResourceRow.astro';
+import Icon from './Icon.astro';
+import { slug } from '../lib/notion';
+import type { Resource } from '../lib/notion';
+const { groups: all } = Astro.props as { groups: [string, Resource[]][] };
+// Dashboard order: most-used first. Anything not listed keeps its list order after these.
+const first = ['AI & Tools', 'Icons', 'Typography & Color'];
+const rank = (n: string) => { const i = first.indexOf(n); return i < 0 ? first.length : i; };
+const groups = [...all].sort(([a], [b]) => rank(a) - rank(b));
+
+// Icon + calm tint per category. Full class names so Tailwind picks them up.
+const meta: Record<string, { icon: string; tint: string }> = {
+  'AI & Tools': { icon: 'sparkles', tint: 'text-indigo-600' },
+  'Components & Code': { icon: 'component', tint: 'text-sky-600' },
+  'App & Visual Inspiration': { icon: 'app-window', tint: 'text-rose-600' },
+  'Web Inspiration': { icon: 'globe', tint: 'text-emerald-600' },
+  Icons: { icon: 'shapes', tint: 'text-amber-600' },
+  'Learn & Careers': { icon: 'graduation-cap', tint: 'text-violet-600' },
+  'Mockups & 3D': { icon: 'cube', tint: 'text-teal-600' },
+  'Typography & Color': { icon: 'type', tint: 'text-orange-600' },
+  Animation: { icon: 'play', tint: 'text-pink-600' },
+};
+const fallback = { icon: 'layout-grid', tint: 'text-neutral-600' };
+// Wide tiles for the biggest categories; the rest are one column.
+const span: Record<string, number> = { 'AI & Tools': 2, Animation: 3 };
+const classes: Record<number, string> = { 1: '', 2: 'lg:col-span-2', 3: 'lg:col-span-3' };
+const cols: Record<number, string> = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3' };
+---
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  {groups.map(([name, items]) => {
+    const m = meta[name] ?? fallback;
+    const s = span[name] ?? 1;
+    // Rows that fit: 5 in a narrow card, 4 rows of 2 in a double-width card, 3 rows of 3 in a full strip.
+    const limit = s === 1 ? 5 : s === 2 ? 8 : 9;
+    return (
+      <section class:list={['group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white', s > 1 && 'sm:col-span-2', classes[s]]}>
+        <header class="flex items-center gap-3 border-b border-neutral-200 bg-neutral-100 px-4 py-3">
+          <Icon name={m.icon} class={`size-7 ${m.tint}`} />
+          <h2 class="text-sm font-semibold text-neutral-900">{name}</h2>
+          <span class="ml-auto text-sm text-neutral-400">{items.length}</span>
+        </header>
+        <div class="flex-1 p-2">
+          <div class:list={['grid gap-x-2', cols[s]]}>
+            {items.map((r, i) => (
+              <div class:list={['contents']} data-extra={i >= limit ? '' : undefined}>
+                <ResourceRow r={r} compact />
+              </div>
+            ))}
+          </div>
+        </div>
+        {items.length > limit && (
+          <button type="button" data-expand aria-expanded="false" class="flex w-full items-center gap-1 border-t border-neutral-200 px-4 py-3 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900">
+            <span data-more>Show all {items.length}</span><span data-less hidden>Show less</span>
+            <span data-arrow aria-hidden="true" class="ml-auto">↓</span>
+          </button>
+        )}
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-expand]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('section')!;
+      const open = card.toggleAttribute('data-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector<HTMLElement>('[data-more]')!.hidden = open;
+      btn.querySelector<HTMLElement>('[data-less]')!.hidden = !open;
+      btn.querySelector<HTMLElement>('[data-arrow]')!.textContent = open ? '↑' : '↓';
+    });
+  });
+</script>
