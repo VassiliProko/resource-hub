@@ -15,7 +15,10 @@ html[data-view="list"] .view-dash,
 html[data-view="dashboard"] .view-list { display: none; }
 html[data-view="dashboard"] #sidenav { display: none !important; }
 html[data-view="dashboard"] .page { max-width: 64rem; }
-.page { transition: max-width 0.2s ease; }
+/* The header glides between the list's narrow column and the dashboard's edges. */
+header.page { transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { header.page { transition: none; } }
+html { scrollbar-gutter: stable; }
 
 /* Dashboard cards show their top items; "Show all" opens the rest in place. */
 section:not([data-open]) [data-extra] { display: none; }
